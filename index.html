@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Absurd Trolley Problems</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Caveat:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Floating Top-Right Controls -->
+    <div class="floating-controls" aria-label="Game controls">
+      <button id="levelsBtn" class="icon-btn" title="Jump to any problem" aria-label="Level select">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+      <button id="soundBtn" class="icon-btn" title="Toggle sound" aria-label="Toggle sound">
+        <svg id="soundOnIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+        <svg id="soundOffIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+          <line x1="23" y1="9" x2="17" y2="15" />
+          <line x1="17" y1="9" x2="23" y2="15" />
+        </svg>
+      </button>
+      <div class="kill-pill" id="killPill" title="Running Kill Count">
+        <span class="kill-dot"></span>
+        <span id="killCountLive">0</span>
+        <span class="kill-label">kills</span>
+      </div>
+    </div>
+
+    <!-- Main Game Container -->
+    <main class="main-stage">
+      <!-- Intro / Title Card -->
+      <section id="introScreen" class="card intro-card">
+        <div class="intro-badge">Interactive Ethics Simulator · 28 Dilemmas</div>
+        <h1 class="intro-title">Absurd Trolley<br />Problems</h1>
+        <p class="intro-subtitle">
+          A runaway trolley is hurtling down the tracks.<br />
+          Pull the lever. Or don't. See how your questionable morality compares.
+        </p>
+
+        <div class="intro-illustration" id="introArt"></div>
+
+        <div class="intro-actions">
+          <button id="startBtn" class="btn btn-primary btn-lg">
+            Start Playing
+            <span class="btn-arrow">→</span>
+          </button>
+          <button id="continueBtn" class="btn btn-secondary btn-lg" style="display:none;">
+            Continue (Level <span id="continueLevelNum">1</span>)
+          </button>
+        </div>
+
+        <div class="intro-meta">
+          <span>Keyboard: <kbd>1</kbd> / <kbd>←</kbd> Pull · <kbd>2</kbd> / <kbd>→</kbd> Do nothing · <kbd>Space</kbd> Next</span>
+        </div>
+      </section>
+
+      <!-- Active Problem View -->
+      <section id="gameScreen" class="game-view" style="display:none;">
+        <div class="problem-header">
+          <div class="problem-tag-row">
+            <span class="level-badge" id="levelBadge">Problem 1 of 28</span>
+            <span class="category-chip" id="categoryChip">Classic</span>
+          </div>
+          <h2 class="problem-title" id="problemTitle">The Original</h2>
+          <p class="problem-desc" id="problemDesc">
+            Oh no! A trolley is heading towards 5 people. You can pull the lever to divert it to the other track, killing 1 person instead. What do you do?
+          </p>
+        </div>
+
+        <!-- Stage Canvas Frame -->
+        <div class="stage-frame" id="stageFrame">
+          <svg
+            id="sceneSvg"
+            viewBox="0 0 920 420"
+            role="img"
+            aria-label="Trolley problem illustration"
+          ></svg>
+
+          <!-- Floating outcome toast inside canvas -->
+          <div id="impactBanner" class="impact-banner" style="display:none;"></div>
+
+          <!-- Probability spinner overlay -->
+          <div id="probOverlay" class="prob-overlay" style="display:none;">
+            <div class="prob-card">
+              <div class="prob-title" id="probTitle">Rolling Fate...</div>
+              <div class="prob-value" id="probValue">?</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div id="choiceArea" class="choice-area">
+          <button id="pullBtn" class="btn-choice btn-pull">
+            <span class="choice-key">1</span>
+            <span class="choice-content">
+              <span class="choice-main" id="pullLabel">Pull the lever</span>
+              <span class="choice-sub" id="pullSub">Divert to top track</span>
+            </span>
+          </button>
+          <button id="nothingBtn" class="btn-choice btn-nothing">
+            <span class="choice-key">2</span>
+            <span class="choice-content">
+              <span class="choice-main" id="nothingLabel">Do nothing</span>
+              <span class="choice-sub" id="nothingSub">Stay on bottom track</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Choice Buttons stay intact underneath -->
+      </section>
+
+      <!-- End Summary Screen -->
+      <section id="endScreen" class="card end-card" style="display:none;">
+        <div class="end-confetti" id="endConfetti" aria-hidden="true"></div>
+        <div class="intro-badge">All 28 Dilemmas Completed</div>
+        <h2 class="end-heading">Congratulations!<br />You have solved philosophy.</h2>
+        <p class="end-alignment" id="endAlignment">
+          Moral Alignment: <strong>Utilitarian Pragmatist</strong>
+        </p>
+
+        <div class="end-stats-grid">
+          <div class="stat-box stat-kill">
+            <span class="stat-label">Total Kill Count</span>
+            <span class="stat-value" id="finalKills">0</span>
+            <span class="stat-sub" id="finalKillsNote">people</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Levers Pulled</span>
+            <span class="stat-value" id="finalPulls">0 / 28</span>
+            <span class="stat-sub" id="finalPullPct">0% active</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Crowd Agreement</span>
+            <span class="stat-value" id="finalAgree">0%</span>
+            <span class="stat-sub">average match</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Net Cash Earned</span>
+            <span class="stat-value" id="finalCash">$0</span>
+            <span class="stat-sub" id="finalExtras">0 paintings lost</span>
+          </div>
+        </div>
+
+        <div class="end-quote" id="endQuote"></div>
+
+        <div class="end-values-grid">
+          <div class="end-values-card values-have">
+            <h3 class="end-values-heading">✓ Human Values You Showed</h3>
+            <div id="endValuesHave" class="end-values-list"></div>
+          </div>
+          <div class="end-values-card values-lack">
+            <h3 class="end-values-heading">! Human Values to Strengthen</h3>
+            <div id="endValuesLack" class="end-values-list"></div>
+          </div>
+        </div>
+
+        <div class="end-actions">
+          <button id="shareBtn" class="btn btn-primary btn-lg">Copy Results</button>
+          <button id="restartBtn" class="btn btn-secondary btn-lg">Play Again</button>
+        </div>
+        <span id="shareFeedback" class="share-feedback" aria-live="polite"></span>
+
+        <div class="recap-section">
+          <h3 class="recap-title">Your Moral Track Record</h3>
+          <div class="recap-list" id="recapList"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Result Popup Modal -->
+    <div id="resultArea" class="result-modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-label="Decision consequences">
+      <div class="result-area result-popup">
+        <div class="result-top">
+          <div class="result-summary">
+            <div class="result-verdict-row">
+              <span class="result-badge" id="resultChoiceBadge">You pulled the lever</span>
+              <span class="result-delta" id="resultDeltaBadge">+1 kill</span>
+            </div>
+            <p class="result-quip" id="resultQuip"></p>
+          </div>
+          <div class="result-agree">
+            <span class="agree-num" id="agreePercent">72%</span>
+            <span class="agree-text" id="agreeText">agree with you</span>
+          </div>
+        </div>
+
+        <div class="split-bar-wrap">
+          <div class="split-bar">
+            <div class="split-seg split-pull" id="splitPull" style="width:50%;">
+              <span id="splitPullText">Pull 50%</span>
+            </div>
+            <div class="split-seg split-nothing" id="splitNothing" style="width:50%;">
+              <span id="splitNothingText">Nothing 50%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="values-panel" id="valuesPanel">
+          <div class="values-col values-have">
+            <span class="values-col-title">✓ Values You Showed</span>
+            <div class="values-chips" id="valuesHaveChips"></div>
+          </div>
+          <div class="values-col values-lack">
+            <span class="values-col-title">! Values You Lacked</span>
+            <div class="values-chips" id="valuesLackChips"></div>
+          </div>
+        </div>
+
+        <div class="result-footer">
+          <span class="sim-note" id="valuesInsight"></span>
+          <div class="result-actions">
+            <button id="replayBtn" class="btn btn-ghost">Replay animation</button>
+            <button id="nextBtn" class="btn btn-primary">
+              <span id="nextBtnText">Next problem</span>
+              <span class="btn-arrow">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Selector Modal -->
+    <div id="levelsModal" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-label="Level select">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Jump to a Problem</h3>
+          <button id="closeLevelsBtn" class="icon-btn" aria-label="Close">✕</button>
+        </div>
+        <div class="levels-grid" id="levelsGrid"></div>
+        <div class="modal-footer">
+          <button id="resetProgressBtn" class="btn btn-ghost btn-danger">Reset all saved progress</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="problems.js"></script>
+  <script src="graphics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
