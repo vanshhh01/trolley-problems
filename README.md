@@ -1,6 +1,6 @@
 # Absurd Trolley Problems — Human Values Edition
 
-An interactive browser game inspired by *Absurd Trolley Problems*, built as a **Human Values** project. Play through **28 escalating dilemmas** — from the classic 5-vs-1 track choice to bribes, pets, future generations, probability, and a flaming final trolley — and get simple, clear feedback on the human values behind every decision.
+An interactive browser game inspired by *Absurd Trolley Problems*, built as a **Universal Human Values** project. Play through **28 escalating dilemmas** — from the classic 5-vs-1 track choice to bribes, pets, future generations, probability, and a flaming final trolley — and get simple, clear feedback on the human values behind every decision.
 
 ## Features
 
